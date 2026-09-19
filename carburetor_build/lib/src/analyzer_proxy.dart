@@ -5,9 +5,11 @@ typedef ProxyElement = Element;
 typedef ProxyClassElement = ClassElement;
 typedef ProxyConstructorElement = ConstructorElement;
 typedef ProxyLibraryElement = LibraryElement;
+typedef ProxyInterfaceType = InterfaceType;
 
 extension ProxyClassElementExtension on ProxyClassElement {
   List<ProxyConstructorElement> get constructorsProxy => constructors;
+  Iterable<ProxyInterfaceType> get interfacesProxy => allSupertypes;
 }
 
 extension ProxyElementExtension on ProxyElement {
@@ -17,4 +19,8 @@ extension ProxyElementExtension on ProxyElement {
 
 extension ProxyDartTypeExtension on DartType {
   ProxyElement? get elementProxy => element;
+}
+
+extension ProxyInterfaceTypeExtension on ProxyInterfaceType {
+  ProxyElement get elementProxy => element;
 }

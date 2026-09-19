@@ -81,6 +81,15 @@ class InfoExtractorBuilder extends Builder {
               );
             }).toList(),
       ),
+      inheritance: element.interfacesProxy
+          .where((e) => !e.isDartCoreObject)
+          .map(
+            (e) => ProvideClass(
+              name: e.elementProxy.nameProxy!,
+              uri: e.elementProxy.libraryProxy!.uri, //
+            ),
+          )
+          .toList(growable: false),
     ).toJson();
   }
 

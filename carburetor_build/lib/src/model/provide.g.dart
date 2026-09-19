@@ -14,6 +14,10 @@ ProvideInfo _$ProvideInfoFromJson(Map<String, dynamic> json) => ProvideInfo(
   constructor: ProvideConstructor.fromJson(
     json['constructor'] as Map<String, dynamic>,
   ),
+  inheritance:
+      (json['inheritance'] as List<dynamic>)
+          .map((e) => ProvideClass.fromJson(e as Map<String, dynamic>))
+          .toList(),
 );
 
 Map<String, dynamic> _$ProvideInfoToJson(ProvideInfo instance) =>
@@ -21,6 +25,7 @@ Map<String, dynamic> _$ProvideInfoToJson(ProvideInfo instance) =>
       'provide': const ProvideJsonConverter().toJson(instance.provide),
       'clazz': instance.clazz,
       'constructor': instance.constructor,
+      'inheritance': instance.inheritance,
     };
 
 ProvideClass _$ProvideClassFromJson(Map<String, dynamic> json) => ProvideClass(

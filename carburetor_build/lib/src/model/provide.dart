@@ -49,8 +49,9 @@ class ProvideInfo {
   final CarburetorProvide provide;
   final ProvideClass clazz;
   final ProvideConstructor constructor;
+  final List<ProvideClass> inheritance;
 
-  const ProvideInfo({required this.provide, required this.clazz, required this.constructor});
+  const ProvideInfo({required this.provide, required this.clazz, required this.constructor, required this.inheritance});
   factory ProvideInfo.fromJson(Json json) => _$ProvideInfoFromJson(json);
 
   Json toJson() => _$ProvideInfoToJson(this);
