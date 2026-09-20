@@ -6,6 +6,9 @@ builders:
     build_extensions: { ".dart": [ ".carburetor-info.json" ] }
     auto_apply: dependents
     build_to: cache
+    defaults:
+      options:
+        allow_super_types: true
 
   carburetor_info_merge:
     import: "package:carburetor_build/carburetor_build.dart"

@@ -18,6 +18,7 @@ class InfoExtractorBuilder extends Builder {
   final BuilderOptions options;
 
   late final bool shouldCheckStaticMethodsForFactory = options.config['checkStaticMethodsForFactory'] ?? false;
+  late final bool allowSuperTypes = options.config['allow_super_types'] as bool? ?? true;
 
   @override
   final Map<String, List<String>> buildExtensions = const {
@@ -60,12 +61,14 @@ class InfoExtractorBuilder extends Builder {
     }
     final constructor = extractConstructor(element);
     final ann = annotation.objectValue;
+    final allowSuperTypes = ann.getInheritedField('allowSuperTypes')?.toBoolValue() ?? this.allowSuperTypes;
     return ProvideInfo(
       provide: CarburetorProvide(
         singleton: ann.getInheritedField('singleton')?.toBoolValue() ?? false,
         lazy: ann.getInheritedField('lazy')?.toBoolValue() ?? false,
         weak: ann.getInheritedField('weak')?.toBoolValue() ?? false,
         async: ann.getInheritedField('async')?.toBoolValue() ?? false,
+        allowSuperTypes: allowSuperTypes,
       ),
       clazz: ProvideClass(name: element.nameProxy!, uri: element.libraryProxy!.uri),
       constructor: ProvideConstructor(
@@ -81,15 +84,18 @@ class InfoExtractorBuilder extends Builder {
               );
             }).toList(),
       ),
-      inheritance: element.interfacesProxy
-          .where((e) => !e.isDartCoreObject)
-          .map(
-            (e) => ProvideClass(
-              name: e.elementProxy.nameProxy!,
-              uri: e.elementProxy.libraryProxy!.uri, //
-            ),
-          )
-          .toList(growable: false),
+      inheritance:
+          allowSuperTypes
+              ? element.interfacesProxy
+                  .where((e) => !e.isDartCoreObject)
+                  .map(
+                    (e) => ProvideClass(
+                      name: e.elementProxy.nameProxy!,
+                      uri: e.elementProxy.libraryProxy!.uri, //
+                    ),
+                  )
+                  .toList(growable: false)
+              : List.empty(growable: false),
     ).toJson();
   }
 

@@ -10,6 +10,7 @@ class ProvideJsonConverter extends JsonConverter<CarburetorProvide, Json> {
   static const _kLazy = 'lazy';
   static const _kWeak = 'weak';
   static const _kAsync = 'async';
+  static const _kAllowSuperTypes = 'allowSuperTypes';
 
   const ProvideJsonConverter();
 
@@ -20,6 +21,7 @@ class ProvideJsonConverter extends JsonConverter<CarburetorProvide, Json> {
       _kLazy: provide.lazy, //
       _kWeak: provide.weak, //
       _kAsync: provide.async, //
+      _kAllowSuperTypes: provide.allowSuperTypes, //
     };
   }
 
@@ -30,6 +32,7 @@ class ProvideJsonConverter extends JsonConverter<CarburetorProvide, Json> {
       lazy: json[_kLazy] as bool? ?? false, //
       weak: json[_kWeak] as bool? ?? false, //
       async: json[_kAsync] as bool? ?? false, //
+      allowSuperTypes: json[_kAllowSuperTypes] as bool?, //
     );
   }
 }
