@@ -70,6 +70,9 @@ class ProvideClass {
   Json toJson() => _$ProvideClassToJson(this);
 
   @override
+  String toString() => name;
+
+  @override
   int get hashCode => Object.hash(name, uri);
 
   @override

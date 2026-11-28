@@ -12,10 +12,20 @@ class CreatorContext {
     final mapping = <Uri, String>{};
     final classes = <ProvideClass, ProvideInfo>{};
     for (final provider in providers) {
-      if (!mapping.containsKey(provider.clazz.uri)) {
-        mapping[provider.clazz.uri] = _generatePackageAlias(mapping.length);
-      }
+      mapping.putIfNotPresent(provider.clazz.uri);
       classes[provider.clazz] = provider;
+
+      for (final superType in provider.inheritance) {
+        mapping.putIfNotPresent(superType.uri);
+        if (classes.containsKey(superType)) {
+          throw DuplicateTypeException(
+            clazz: provider.clazz,
+            type: superType,
+            previousClass: classes[superType]!.clazz,
+          );
+        }
+        classes[superType] = provider;
+      }
     }
     return CreatorContext._(mapping, classes);
   }
@@ -46,7 +56,9 @@ class CreatorContext {
     return _mapping[uri] ?? (throw PackageNotFoundException(uri));
   }
 
-  Iterable<ProvideInfo> getProviders() => _classes.values;
+  Iterable<ProvideInfo> getProviders() => _DistinctClassesIterable(_classes.values);
+
+  Iterable<MapEntry<ProvideClass, ProvideInfo>> getMappingProviders() => _classes.entries;
 
   ProvideInfo getProvider({required ProvideClass clazz}) => _classes[clazz] ?? (throw ProviderNotFoundException(clazz));
 }
@@ -67,4 +79,50 @@ class ProviderNotFoundException implements Exception {
 
   @override
   String toString() => 'Provider not found: $clazz';
+}
+
+class DuplicateTypeException implements Exception {
+  final ProvideClass clazz;
+  final ProvideClass type;
+  final ProvideClass previousClass;
+
+  const DuplicateTypeException({required this.clazz, required this.type, required this.previousClass});
+
+  @override
+  String toString() => 'Failed to assign $clazz as $type, previous class was $previousClass';
+}
+
+extension on Map<Uri, String> {
+  String putIfNotPresent(Uri uri) {
+    return putIfAbsent(uri, () => CreatorContext._generatePackageAlias(length));
+  }
+}
+
+class _DistinctClassesIterable<T> extends Iterable<T> {
+  final Iterable<T> _distinctClasses;
+
+  _DistinctClassesIterable(this._distinctClasses);
+
+  @override
+  Iterator<T> get iterator => _DistinctClassesIterator(_distinctClasses.iterator);
+}
+
+class _DistinctClassesIterator<T> implements Iterator<T> {
+  final Iterator<T> _iterator;
+  final Set<T> _seen = {};
+
+  _DistinctClassesIterator(this._iterator);
+
+  @override
+  T get current => _iterator.current;
+
+  @override
+  bool moveNext() {
+    while (_iterator.moveNext()) {
+      if (_seen.add(_iterator.current)) {
+        return true;
+      }
+    }
+    return false;
+  }
 }
