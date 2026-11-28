@@ -62,6 +62,21 @@ class InfoExtractorBuilder extends Builder {
     final constructor = extractConstructor(element);
     final ann = annotation.objectValue;
     final allowSuperTypes = ann.getInheritedField('allowSuperTypes')?.toBoolValue() ?? this.allowSuperTypes;
+
+    // Extract superTypes if specified
+    final superTypesField = ann.getInheritedField('superTypes');
+    final List<ProxyDartType>? superTypes;
+    if (superTypesField != null) {
+      final typesList = superTypesField.toListValue();
+      if (typesList != null && typesList.isNotEmpty) {
+        superTypes = typesList.map((v) => v.toTypeValue()).whereType<ProxyDartType>().toList();
+      } else {
+        superTypes = null;
+      }
+    } else {
+      superTypes = null;
+    }
+
     return ProvideInfo(
       provide: CarburetorProvide(
         singleton: ann.getInheritedField('singleton')?.toBoolValue() ?? false,
@@ -85,17 +100,9 @@ class InfoExtractorBuilder extends Builder {
             }).toList(),
       ),
       inheritance:
-          allowSuperTypes
-              ? element.interfacesProxy
-                  .where((e) => !e.isDartCoreObject)
-                  .map(
-                    (e) => ProvideClass(
-                      name: e.elementProxy.nameProxy!,
-                      uri: e.elementProxy.libraryProxy!.uri, //
-                    ),
-                  )
-                  .toList(growable: false)
-              : List.empty(growable: false),
+          (superTypes ?? (allowSuperTypes ? element.interfacesProxy as Iterable<ProxyDartType> : null))
+              ?.toProvideClassParentList() ??
+          List.empty(growable: false),
     ).toJson();
   }
 
@@ -119,5 +126,18 @@ extension on DartObject {
       }
     }
     return value;
+  }
+}
+
+extension on Iterable<ProxyDartType> {
+  List<ProvideClassParent> toProvideClassParentList() {
+    return where((type) => !type.isDartCoreObject)
+        .map(
+          (type) => ProvideClassParent(
+            name: type.elementProxy!.nameProxy!,
+            uri: type.elementProxy!.libraryProxy!.uri, //
+          ),
+        )
+        .toList(growable: false);
   }
 }

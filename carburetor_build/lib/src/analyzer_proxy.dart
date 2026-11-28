@@ -6,6 +6,7 @@ typedef ProxyClassElement = ClassElement;
 typedef ProxyConstructorElement = ConstructorElement;
 typedef ProxyLibraryElement = LibraryElement;
 typedef ProxyInterfaceType = InterfaceType;
+typedef ProxyDartType = DartType;
 
 extension ProxyClassElementExtension on ProxyClassElement {
   List<ProxyConstructorElement> get constructorsProxy => constructors;

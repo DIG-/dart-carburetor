@@ -40,6 +40,12 @@ class CarburetorProvide {
   /// When `true`, the dependency can be resolved as any of its super types.
   final bool? allowSuperTypes;
 
+  /// The list of super types that this provider can be resolved as.
+  ///
+  /// Will override the default behavior determined by [allowSuperTypes].
+  /// Only the types listed here can be used as super types for resolution.
+  final List<Type>? superTypes;
+
   /// Creates a [CarburetorProvide] annotation with the given options.
   const CarburetorProvide({
     this.singleton = false,
@@ -47,6 +53,7 @@ class CarburetorProvide {
     this.weak = false,
     this.async = false,
     this.allowSuperTypes,
+    this.superTypes,
   });
 }
 
@@ -64,12 +71,14 @@ class Provide extends CarburetorProvide {
   ///
   /// - [allowSuperTypes]: when `true` the dependency can be resolved
   ///   as any of its super types (default set by config).
-  const Provide({super.allowSuperTypes}) : super(singleton: false, lazy: false, weak: false, async: false);
+  /// - [superTypes]: the list of super types that this provider can be resolved as.
+  const Provide({super.allowSuperTypes, super.superTypes})
+    : super(singleton: false, lazy: false, weak: false, async: false);
 
   /// Creates an asynchronous, non-singleton provider.
   ///
   /// Equivalent to applying [ProvideAsync] directly.
-  const factory Provide.async({bool? allowSuperTypes}) = ProvideAsync;
+  const factory Provide.async({bool? allowSuperTypes, List<Type>? superTypes}) = ProvideAsync;
 }
 
 /// Marks a class as a non-singleton, asynchronous dependency.
@@ -80,7 +89,9 @@ class ProvideAsync extends CarburetorProvide implements Provide {
   ///
   /// - [allowSuperTypes]: when `true` the dependency can be resolved
   ///   as any of its super types (default set by config).
-  const ProvideAsync({super.allowSuperTypes}) : super(singleton: false, lazy: false, weak: false, async: true);
+  /// - [superTypes]: the list of super types that this provider can be resolved as.
+  const ProvideAsync({super.allowSuperTypes, super.superTypes})
+    : super(singleton: false, lazy: false, weak: false, async: true);
 }
 
 /// Marks a class as a singleton dependency.
@@ -105,13 +116,14 @@ class Singleton extends CarburetorProvide {
   ///   strong references remain.
   /// - [allowSuperTypes]: when `true` the dependency can be resolved
   ///   as any of its super types (default set by config).
-  const Singleton({super.lazy = true, super.weak = false, super.allowSuperTypes})
+  /// - [superTypes]: the list of super types that this provider can be resolved as.
+  const Singleton({super.lazy = true, super.weak = false, super.allowSuperTypes, super.superTypes})
     : super(singleton: true, async: false);
 
   /// Creates an asynchronous singleton provider.
   ///
   /// Equivalent to applying [SingletonAsync] directly.
-  const factory Singleton.async({bool lazy, bool weak, bool? allowSuperTypes}) = SingletonAsync;
+  const factory Singleton.async({bool lazy, bool weak, bool? allowSuperTypes, List<Type>? superTypes}) = SingletonAsync;
 }
 
 /// Marks a class as an asynchronous singleton dependency.
@@ -127,7 +139,8 @@ class SingletonAsync extends CarburetorProvide implements Singleton {
   ///   strong references remain.
   /// - [allowSuperTypes]: when `true` the dependency can be resolved
   ///   as any of its super types (default set by config).
-  const SingletonAsync({super.lazy = true, super.weak = false, super.allowSuperTypes})
+  /// - [superTypes]: the list of super types that this provider can be resolved as.
+  const SingletonAsync({super.lazy = true, super.weak = false, super.allowSuperTypes, super.superTypes})
     : super(singleton: true, async: true);
 }
 

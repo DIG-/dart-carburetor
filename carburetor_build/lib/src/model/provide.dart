@@ -52,7 +52,7 @@ class ProvideInfo {
   final CarburetorProvide provide;
   final ProvideClass clazz;
   final ProvideConstructor constructor;
-  final List<ProvideClass> inheritance;
+  final List<ProvideClassParent> inheritance;
 
   const ProvideInfo({required this.provide, required this.clazz, required this.constructor, required this.inheritance});
   factory ProvideInfo.fromJson(Json json) => _$ProvideInfoFromJson(json);
@@ -77,6 +77,14 @@ class ProvideClass {
     if (identical(this, other)) return true;
     return other is ProvideClass && other.name == name && other.uri == uri;
   }
+}
+
+@JsonSerializable()
+class ProvideClassParent extends ProvideClass {
+  const ProvideClassParent({required super.name, required super.uri});
+  factory ProvideClassParent.fromJson(Json json) => _$ProvideClassParentFromJson(json);
+  @override
+  Json toJson() => _$ProvideClassParentToJson(this);
 }
 
 @JsonSerializable()
