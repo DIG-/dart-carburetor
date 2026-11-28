@@ -106,11 +106,16 @@ mixin $SampleModuleImplementation on CarburetorModule {
   T get<T extends Object>() {
     return switch (T) {
       aa.SampleClass => _get_aa_SampleClass() as T,
+      aa.SampleBaseClass => _get_aa_SampleClass() as T,
       aa.SampleSingletonClass => _get_aa_SampleSingletonClass() as T,
       aa.SampleSingletonNonLazyClass =>
         _get_aa_SampleSingletonNonLazyClass() as T,
       aa.SampleSingletonWeakClass => _get_aa_SampleSingletonWeakClass() as T,
       aa.SampleAsyncClass =>
+        throw CarburetorProviderIsAsyncException(
+          'SampleAsyncClass is async. Should use getAsync()',
+        ),
+      aa.SampleAsyncBaseClass =>
         throw CarburetorProviderIsAsyncException(
           'SampleAsyncClass is async. Should use getAsync()',
         ),
@@ -134,6 +139,7 @@ mixin $SampleModuleImplementation on CarburetorModule {
   Future<T> getAsync<T extends Object>() async {
     return switch (T) {
       aa.SampleAsyncClass => (await _get_aa_SampleAsyncClass()) as T,
+      aa.SampleAsyncBaseClass => (await _get_aa_SampleAsyncClass()) as T,
       aa.SampleAsyncSingletonClass =>
         (await _get_aa_SampleAsyncSingletonClass()) as T,
       aa.SampleAsyncSingletonNonLazyClass =>
