@@ -12,6 +12,8 @@
 - **Code generation** — zero runtime overhead, all wiring is resolved at build time
 - **Singleton support** — lazy, eager, and weak-reference singletons
 - **Async support** — first-class `Future`-based providers and singletons
+- **Inheritance-based injection** — resolve dependencies by their base types (interfaces, abstract classes)
+- **Factory methods** — use custom constructors via `@FactoryMethod` annotation
 - **Module system** — organize and access your dependency graph through typed modules
 - **Null-safe & type-safe** — built for modern Dart
 
@@ -94,13 +96,50 @@ void main() {
 |---|---|
 | `@Provide()` | Creates a new instance every time it is requested |
 | `@Provide.async()` | Same as `@Provide()`, but the factory is `async` |
+| `@Provide(allowSuperTypes: false)` | Disable resolution by base types for this provider |
+| `@Provide(superTypes: [BaseClass])` | Explicitly specify which base types can be used for resolution |
 | `@Singleton()` | Single instance, created lazily by default |
 | `@Singleton(lazy: false)` | Single instance, created eagerly at module initialization |
 | `@Singleton(weak: true)` | Singleton held via a `WeakReference` — can be garbage collected |
 | `@Singleton.async()` | Async singleton, resolved lazily |
 | `@Singleton.async(lazy: false)` | Async singleton, resolved eagerly |
 | `@Singleton.async(weak: true)` | Async singleton held via a `WeakReference` |
+| `@FactoryMethod` | Marks a constructor or factory method as the provider's initialization method |
 | `@Module()` | Marks a class as a dependency module |
+
+## Inheritance-based Injection
+
+Carburetor supports resolving dependencies by their base types (interfaces, abstract classes). This enables polymorphic dependency injection patterns:
+
+```dart
+abstract class Repository {
+  Future<User> getUser(String id);
+}
+
+@Singleton()
+class UserRepository implements Repository {
+  @override
+  Future<User> getUser(String id) => ...;
+}
+
+// Resolve by concrete type:
+final repo1 = MyModule.instance.get<UserRepository>();
+
+// Or resolve by interface:
+final repo2 = MyModule.instance.get<Repository>();
+```
+
+You can control inheritance resolution per provider:
+
+```dart
+// Disable super type resolution for this provider
+@Provide(allowSuperTypes: false)
+class SpecialService implements Service { ... }
+
+// Explicitly specify which base types can be used
+@Singleton(superTypes: [ServiceInterface, AnotherInterface])
+class MultiService implements ServiceInterface, AnotherInterface { ... }
+```
 
 ## Async Dependencies
 
@@ -157,8 +196,6 @@ final migrated = appModule.get<MigratedService>();
 The following features are planned for future releases:
 
 - **Deferred import support** — allow providers to be loaded lazily via Dart's deferred imports, reducing initial load time
-- **Named constructor support** — resolve dependencies using constructors other than the default one
-- **Inheritance-based injection** — declare a provider for a supertype and have it automatically injected wherever the supertype is required
 - **Generic type injection** — support dependency resolution for generic classes (e.g. `Repository<User>` and `Repository<Product>` as distinct bindings)
 
 ## License
