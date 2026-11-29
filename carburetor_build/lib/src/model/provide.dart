@@ -10,6 +10,7 @@ class ProvideJsonConverter extends JsonConverter<CarburetorProvide, Json> {
   static const _kLazy = 'lazy';
   static const _kWeak = 'weak';
   static const _kAsync = 'async';
+  static const _kAllowSuperTypes = 'allowSuperTypes';
 
   const ProvideJsonConverter();
 
@@ -20,6 +21,7 @@ class ProvideJsonConverter extends JsonConverter<CarburetorProvide, Json> {
       _kLazy: provide.lazy, //
       _kWeak: provide.weak, //
       _kAsync: provide.async, //
+      _kAllowSuperTypes: provide.allowSuperTypes, //
     };
   }
 
@@ -30,6 +32,7 @@ class ProvideJsonConverter extends JsonConverter<CarburetorProvide, Json> {
       lazy: json[_kLazy] as bool? ?? false, //
       weak: json[_kWeak] as bool? ?? false, //
       async: json[_kAsync] as bool? ?? false, //
+      allowSuperTypes: json[_kAllowSuperTypes] as bool?, //
     );
   }
 }
@@ -49,8 +52,9 @@ class ProvideInfo {
   final CarburetorProvide provide;
   final ProvideClass clazz;
   final ProvideConstructor constructor;
+  final List<ProvideClassParent> inheritance;
 
-  const ProvideInfo({required this.provide, required this.clazz, required this.constructor});
+  const ProvideInfo({required this.provide, required this.clazz, required this.constructor, required this.inheritance});
   factory ProvideInfo.fromJson(Json json) => _$ProvideInfoFromJson(json);
 
   Json toJson() => _$ProvideInfoToJson(this);
@@ -66,6 +70,9 @@ class ProvideClass {
   Json toJson() => _$ProvideClassToJson(this);
 
   @override
+  String toString() => name;
+
+  @override
   int get hashCode => Object.hash(name, uri);
 
   @override
@@ -73,6 +80,14 @@ class ProvideClass {
     if (identical(this, other)) return true;
     return other is ProvideClass && other.name == name && other.uri == uri;
   }
+}
+
+@JsonSerializable()
+class ProvideClassParent extends ProvideClass {
+  const ProvideClassParent({required super.name, required super.uri});
+  factory ProvideClassParent.fromJson(Json json) => _$ProvideClassParentFromJson(json);
+  @override
+  Json toJson() => _$ProvideClassParentToJson(this);
 }
 
 @JsonSerializable()
