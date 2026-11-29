@@ -4,8 +4,11 @@ import 'package:analyzer/dart/element/type.dart';
 typedef ProxyElement = Element;
 typedef ProxyClassElement = ClassElement;
 typedef ProxyConstructorElement = ConstructorElement;
+typedef ProxyExecutableElement = ExecutableElement;
 typedef ProxyLibraryElement = LibraryElement;
+typedef ProxyInstanceElement = InstanceElement;
 typedef ProxyInterfaceType = InterfaceType;
+typedef ProxyMethodElement = MethodElement;
 typedef ProxyDartType = DartType;
 
 extension ProxyClassElementExtension on ProxyClassElement {
@@ -16,6 +19,10 @@ extension ProxyClassElementExtension on ProxyClassElement {
 extension ProxyElementExtension on ProxyElement {
   String? get nameProxy => name;
   ProxyLibraryElement? get libraryProxy => library;
+}
+
+extension ProxyInstanceElementExtension on ProxyInstanceElement {
+  List<ProxyMethodElement> get methodsProxy => methods;
 }
 
 extension ProxyDartTypeExtension on DartType {

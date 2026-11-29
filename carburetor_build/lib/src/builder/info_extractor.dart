@@ -106,7 +106,18 @@ class InfoExtractorBuilder extends Builder {
     ).toJson();
   }
 
-  ProxyConstructorElement extractConstructor(ProxyClassElement clazz) {
+  ProxyExecutableElement extractConstructor(ProxyClassElement clazz) {
+    if (shouldCheckStaticMethodsForFactory) {
+      final fromStatic = clazz.methodsProxy.where((m) => m.isStatic && _kFactoryChecker.hasAnnotationOf(m)).firstOrNull;
+      if (fromStatic != null) {
+        if (fromStatic.returnType != clazz.thisType) {
+          throw Exception(
+            'Factory method for ${clazz.nameProxy} must return the same type as the class. But ${fromStatic.returnType} was found.',
+          );
+        }
+        return fromStatic;
+      }
+    }
     final fromConstructor = clazz.constructorsProxy.where((c) => _kFactoryChecker.hasAnnotationOf(c)).firstOrNull;
     if (fromConstructor != null) {
       return fromConstructor;

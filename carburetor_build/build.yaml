@@ -8,7 +8,8 @@ builders:
     build_to: cache
     defaults:
       options:
-        allow_super_types: true
+        allow_super_types: false
+        checkStaticMethodsForFactory: false
 
   carburetor_info_merge:
     import: "package:carburetor_build/carburetor_build.dart"

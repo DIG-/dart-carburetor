@@ -1,0 +1,6 @@
+targets:
+  $default:
+    builders:
+      carburetor_build:carburetor_info_extractor:
+        options:
+          allow_super_types: true
