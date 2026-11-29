@@ -3,7 +3,7 @@ import 'package:carburetor/provide.dart';
 import 'package:example/src/example_base.carburetor.dart';
 
 @Provide()
-class SampleClass {
+class SampleClass implements SampleBaseClass {
   final SampleSingletonClass child;
   final DummyClass dummy;
   const SampleClass(this.child, this.dummy);
@@ -12,6 +12,10 @@ class SampleClass {
   factory SampleClass.customFactory(SampleSingletonClass child) {
     return SampleClass(child, const DummyClass());
   }
+}
+
+class SampleBaseClass {
+  const SampleBaseClass();
 }
 
 @Singleton()
@@ -30,10 +34,14 @@ class SampleSingletonWeakClass {
 }
 
 @Provide.async()
-class SampleAsyncClass {
+class SampleAsyncClass implements SampleAsyncBaseClass {
   final SampleSingletonClass child;
   final SampleAsyncSingletonClass child2;
   const SampleAsyncClass(this.child, {required this.child2});
+}
+
+class SampleAsyncBaseClass {
+  const SampleAsyncBaseClass();
 }
 
 @Singleton.async()

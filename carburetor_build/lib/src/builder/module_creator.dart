@@ -46,16 +46,18 @@ class ModuleCreatorGenerator extends GeneratorForAnnotation<Module> {
     output.writeln('@override');
     output.writeln('T get<T extends Object>() {');
     output.writeln('return switch (T) {');
-    for (final provider in context.getProviders()) {
+    for (final it in context.getMappingProviders()) {
+      final provider = it.value;
+      final type = it.key;
       if (provider.provide.async) {
         output
-          ..writeClassName(context: context, clazz: provider.clazz)
+          ..writeClassName(context: context, clazz: type)
           ..write(' => throw CarburetorProviderIsAsyncException(\'')
           ..write(provider.clazz.name)
           ..writeln(' is async. Should use getAsync()\'),');
       } else {
         output
-          ..writeClassName(context: context, clazz: provider.clazz)
+          ..writeClassName(context: context, clazz: type)
           ..writeln(' => ')
           ..writeClassGetterName(context: context, clazz: provider.clazz)
           ..writeln('() as T,');
@@ -68,10 +70,12 @@ class ModuleCreatorGenerator extends GeneratorForAnnotation<Module> {
     output.writeln('@override');
     output.writeln('Future<T> getAsync<T extends Object>() async {');
     output.writeln('return switch (T) {');
-    for (final provider in context.getProviders()) {
+    for (final it in context.getMappingProviders()) {
+      final provider = it.value;
+      final type = it.key;
       if (provider.provide.async) {
         output
-          ..writeClassName(context: context, clazz: provider.clazz)
+          ..writeClassName(context: context, clazz: type)
           ..writeln(' => (await ')
           ..writeClassGetterName(context: context, clazz: provider.clazz)
           ..writeln('()) as T,');
