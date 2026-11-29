@@ -1,34 +1,34 @@
-import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/element2.dart';
 import 'package:analyzer/dart/element/type.dart';
 
-typedef ProxyElement = Element;
-typedef ProxyClassElement = ClassElement;
-typedef ProxyConstructorElement = ConstructorElement;
-typedef ProxyExecutableElement = ExecutableElement;
-typedef ProxyLibraryElement = LibraryElement;
-typedef ProxyInstanceElement = InstanceElement;
+typedef ProxyElement = Element2;
+typedef ProxyClassElement = ClassElement2;
+typedef ProxyConstructorElement = ConstructorElement2;
+typedef ProxyExecutableElement = ExecutableElement2;
+typedef ProxyLibraryElement = LibraryElement2;
+typedef ProxyInstanceElement = InstanceElement2;
 typedef ProxyInterfaceType = InterfaceType;
-typedef ProxyMethodElement = MethodElement;
+typedef ProxyMethodElement = MethodElement2;
 typedef ProxyDartType = DartType;
 
 extension ProxyClassElementExtension on ProxyClassElement {
-  List<ProxyConstructorElement> get constructorsProxy => constructors;
+  List<ProxyConstructorElement> get constructorsProxy => constructors2;
   Iterable<ProxyInterfaceType> get interfacesProxy => allSupertypes;
 }
 
 extension ProxyElementExtension on ProxyElement {
-  String? get nameProxy => name;
-  ProxyLibraryElement? get libraryProxy => library;
+  String? get nameProxy => name3;
+  ProxyLibraryElement? get libraryProxy => library2;
 }
 
 extension ProxyInstanceElementExtension on ProxyInstanceElement {
-  List<ProxyMethodElement> get methodsProxy => methods;
+  List<ProxyMethodElement> get methodsProxy => methods2;
 }
 
 extension ProxyDartTypeExtension on DartType {
-  ProxyElement? get elementProxy => element;
+  ProxyElement? get elementProxy => element3;
 }
 
 extension ProxyInterfaceTypeExtension on ProxyInterfaceType {
-  ProxyElement get elementProxy => element;
+  ProxyElement get elementProxy => element3;
 }
